@@ -16,22 +16,10 @@ export default function YoloLigaPage() {
 
   const colors = ["#7399C6", "#FFB366", "#98D8A8", "#F08BA0"]
   const lightModeColors = ["#4A6FA5", "#CC8A3D", "#5A9B6B", "#C94F6D"]
-  const pipelineStats = [
-    { value: "17", label: "Sponsor brands", detail: "Custom YOLO26-L classes" },
-    { value: "2 fps", label: "Video sampling", detail: "Frame extraction rate" },
-    { value: "10 fps", label: "Pitch tracking", detail: "Optional calibration stage" },
-    { value: "1 sec", label: "Calibration cadence", detail: "Keyframes, approximately" },
-  ]
   const reportedScores = [
     { label: "Precision", value: "0.88", percent: 88 },
     { label: "Recall", value: "0.87", percent: 87 },
     { label: "mAP50", value: "0.92", percent: 92 },
-  ]
-  const calibrationStats = [
-    { value: "6,263", label: "Frames analysed" },
-    { value: "50.15%", label: "Frames with valid calibration" },
-    { value: "1.45 px", label: "Median reprojection error" },
-    { value: "93%", label: "Open-play coverage reported" },
   ]
 
   useEffect(() => {
@@ -125,29 +113,8 @@ export default function YoloLigaPage() {
             </p>
           </div>
 
-          <section className="mb-8" aria-labelledby="pipeline-stats-title">
-            <h3 id="pipeline-stats-title" className="text-xl font-black uppercase tracking-wide mb-4">
-              Pipeline at a glance
-            </h3>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              {pipelineStats.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="border-2 p-4 sm:p-5"
-                  style={{ borderColor: secondaryColor, backgroundColor: isLightMode ? "#ffffff" : "#101010" }}
-                >
-                  <div className="text-3xl sm:text-4xl font-black tracking-tight" style={{ color: secondaryColor }}>
-                    {stat.value}
-                  </div>
-                  <div className="mt-2 text-xs sm:text-sm font-black uppercase">{stat.label}</div>
-                  <div className="mt-1 text-xs opacity-70">{stat.detail}</div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section className="grid lg:grid-cols-2 gap-6 mb-8" aria-label="Reported model and calibration results">
-            <div className="border-2 p-5 sm:p-6" style={{ borderColor: borderColor }}>
+          <section className="mb-8" aria-label="Reported model results">
+            <div className="border-2 p-5 sm:p-6 max-w-2xl" style={{ borderColor: borderColor }}>
               <div className="flex items-start justify-between gap-4 mb-5">
                 <div>
                   <h3 className="text-xl font-black uppercase" style={{ color: secondaryColor }}>
@@ -183,28 +150,6 @@ export default function YoloLigaPage() {
                 Reported metrics, not independently reproduced. They describe the test set and do not measure the match report below.
               </p>
             </div>
-
-            <div className="border-2 p-5 sm:p-6" style={{ borderColor: borderColor }}>
-              <div className="mb-5">
-                <h3 className="text-xl font-black uppercase" style={{ color: secondaryColor }}>
-                  Calibration snapshot
-                </h3>
-                <p className="text-xs opacity-70 mt-1">One match · working image size 960 × 540</p>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                {calibrationStats.map((stat) => (
-                  <div key={stat.label} className="border p-3 sm:p-4" style={{ borderColor: `${borderColor}55` }}>
-                    <div className="text-2xl sm:text-3xl font-black tracking-tight" style={{ color: secondaryColor }}>
-                      {stat.value}
-                    </div>
-                    <div className="mt-1 text-xs leading-snug opacity-80">{stat.label}</div>
-                  </div>
-                ))}
-              </div>
-              <p className="mt-4 text-xs leading-relaxed opacity-70">
-                Calibration covered about half the broadcast; 93% refers to open-play shots in the project status report.
-              </p>
-            </div>
           </section>
 
           <div className="border p-6 mb-8" style={{ borderColor: borderColor }}>
@@ -215,7 +160,7 @@ export default function YoloLigaPage() {
               <div>
                 <h4 className="font-bold mb-2">Video and audio</h4>
                 <p>
-                  ffprobe reads video metadata and ffmpeg samples frames at 2 fps in batches with prefetching, with an OpenCV fallback. Audio is converted to mono and summarised as RMS energy in 0.5-second windows. Segment data is stored in Parquet and JSON.
+                  ffprobe reads video metadata and ffmpeg samples frames in batches with prefetching, with an OpenCV fallback. Audio is converted to mono and summarised as RMS energy in 0.5-second windows. Segment data is stored in Parquet and JSON.
                 </p>
               </div>
               <div>
@@ -257,7 +202,7 @@ export default function YoloLigaPage() {
                 Calibration is a separate, optional stage. It uses the PnLCalib HRNet-W48 keypoint network with the MV weights; line detection is disabled. From detected pitch points, SponsorLens estimates an image-to-pitch homography using normalized DLT, adaptive RANSAC, and Levenberg–Marquardt refinement, then estimates an approximate camera. For shots assigned to the same fixed camera, it can jointly estimate a shared camera centre and per-frame rotation and zoom.
               </p>
               <p>
-                Shi–Tomasi features and pyramidal KLT with forward–backward checks estimate camera motion at about 10 fps. Homographies use RANSAC; calibration runs about once per second and after cuts, and KLT can propagate it for up to four seconds. Detected pitch-side boards can be followed and short YOLO misses filled for up to two seconds when the board remains visible. This is not a generic tracker for every logo throughout the analysis.
+                Shi–Tomasi features and pyramidal KLT with forward–backward checks estimate camera motion. Homographies use RANSAC; calibration refreshes after cuts and KLT can propagate it for up to four seconds. Detected pitch-side boards can be followed and short YOLO misses filled for up to two seconds when the board remains visible. This is not a generic tracker for every logo throughout the analysis.
               </p>
               <p>
                 When geometry is usable, the system projects a board onto the pitch, assigns a zone and row, and estimates its visible length, height, and area in square metres. Elevated boards use an assumed height of 0.9 m; geometrically incompatible detections may be excluded.
@@ -271,10 +216,7 @@ export default function YoloLigaPage() {
             </h3>
             <div className="space-y-4 text-sm sm:text-base leading-relaxed opacity-90">
               <p>
-                The saved calibration artefact for this match records 6,263 analysed frames. Calibration was valid for 50.15% of sampled frames, with a 1.45 px median reprojection error on keyframes accepted at a working resolution of 960×540. The project status reports coverage of about half the broadcast and 93% of open-play shots; calibration is not expected to work when the pitch is out of view. These are results from one match, not a general performance guarantee.
-              </p>
-              <p>
-                The analysed artefact covers only the second half of one match. The model covers 17 brands, new creatives may require retraining, and 2 fps sampling can miss small or blurred logos. Scoreboard reading was validated for the Sport TV/Liga Portugal graphics. No manual reference count was made for this match, so its detection accuracy has not been independently measured.
+                The analysed artefact covers only the second half of one match. The model covers 17 brands, new creatives may require retraining, and sparse frame sampling can miss small or blurred logos. Scoreboard reading was validated for the Sport TV/Liga Portugal graphics. No manual reference count was made for this match, so its detection accuracy has not been independently measured.
               </p>
             </div>
           </div>
