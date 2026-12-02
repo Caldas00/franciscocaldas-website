@@ -16,6 +16,23 @@ export default function YoloLigaPage() {
 
   const colors = ["#7399C6", "#FFB366", "#98D8A8", "#F08BA0"]
   const lightModeColors = ["#4A6FA5", "#CC8A3D", "#5A9B6B", "#C94F6D"]
+  const pipelineStats = [
+    { value: "17", label: "Sponsor brands", detail: "Custom YOLO26-L classes" },
+    { value: "2 fps", label: "Video sampling", detail: "Frame extraction rate" },
+    { value: "10 fps", label: "Pitch tracking", detail: "Optional calibration stage" },
+    { value: "1 sec", label: "Calibration cadence", detail: "Keyframes, approximately" },
+  ]
+  const reportedScores = [
+    { label: "Precision", value: "0.88", percent: 88 },
+    { label: "Recall", value: "0.87", percent: 87 },
+    { label: "mAP50", value: "0.92", percent: 92 },
+  ]
+  const calibrationStats = [
+    { value: "6,263", label: "Frames analysed" },
+    { value: "50.15%", label: "Frames with valid calibration" },
+    { value: "1.45 px", label: "Median reprojection error" },
+    { value: "93%", label: "Open-play coverage reported" },
+  ]
 
   useEffect(() => {
     const checkMobile = () => {
@@ -83,7 +100,7 @@ export default function YoloLigaPage() {
           {/* Project Title */}
           <div className="mb-8">
             <h1
-              className="text-4xl sm:text-6xl font-black uppercase tracking-tight mb-3"
+              className="text-[clamp(1.5rem,9vw,3.75rem)] font-black uppercase tracking-tight mb-3"
               style={{ color: secondaryColor }}
             >
               SponsorLens
@@ -107,6 +124,88 @@ export default function YoloLigaPage() {
               Analysis can run logo detection directly with the current model or import detections from the earlier tool and enrich them. The match report below used the second route: its logo detections came from the legacy tool, while SponsorLens added people, scene, and OCR analysis. It is not evidence that the current logo model was run on that match.
             </p>
           </div>
+
+          <section className="mb-8" aria-labelledby="pipeline-stats-title">
+            <h3 id="pipeline-stats-title" className="text-xl font-black uppercase tracking-wide mb-4">
+              Pipeline at a glance
+            </h3>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              {pipelineStats.map((stat) => (
+                <div
+                  key={stat.label}
+                  className="border-2 p-4 sm:p-5"
+                  style={{ borderColor: secondaryColor, backgroundColor: isLightMode ? "#ffffff" : "#101010" }}
+                >
+                  <div className="text-3xl sm:text-4xl font-black tracking-tight" style={{ color: secondaryColor }}>
+                    {stat.value}
+                  </div>
+                  <div className="mt-2 text-xs sm:text-sm font-black uppercase">{stat.label}</div>
+                  <div className="mt-1 text-xs opacity-70">{stat.detail}</div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="grid lg:grid-cols-2 gap-6 mb-8" aria-label="Reported model and calibration results">
+            <div className="border-2 p-5 sm:p-6" style={{ borderColor: borderColor }}>
+              <div className="flex items-start justify-between gap-4 mb-5">
+                <div>
+                  <h3 className="text-xl font-black uppercase" style={{ color: secondaryColor }}>
+                    Reported model scores
+                  </h3>
+                  <p className="text-xs opacity-70 mt-1">Test-set figures from project documents</p>
+                </div>
+                <span className="text-xs uppercase font-bold border px-2 py-1" style={{ borderColor: secondaryColor, color: secondaryColor }}>
+                  YOLO26-L
+                </span>
+              </div>
+              <div className="space-y-4">
+                {reportedScores.map((score) => (
+                  <div key={score.label}>
+                    <div className="flex justify-between items-baseline mb-1">
+                      <span className="text-sm font-bold">{score.label}</span>
+                      <span className="text-lg font-black" style={{ color: secondaryColor }}>
+                        {score.value}
+                      </span>
+                    </div>
+                    <div className="h-2.5 w-full overflow-hidden rounded-full" style={{ backgroundColor: `${secondaryColor}25` }}>
+                      <div
+                        className="h-full rounded-full"
+                        style={{ width: `${score.percent}%`, backgroundColor: secondaryColor }}
+                        role="img"
+                        aria-label={`${score.label}: ${score.value}`}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-5 text-xs leading-relaxed opacity-70">
+                Reported metrics, not independently reproduced. They describe the test set and do not measure the match report below.
+              </p>
+            </div>
+
+            <div className="border-2 p-5 sm:p-6" style={{ borderColor: borderColor }}>
+              <div className="mb-5">
+                <h3 className="text-xl font-black uppercase" style={{ color: secondaryColor }}>
+                  Calibration snapshot
+                </h3>
+                <p className="text-xs opacity-70 mt-1">One match · working image size 960 × 540</p>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {calibrationStats.map((stat) => (
+                  <div key={stat.label} className="border p-3 sm:p-4" style={{ borderColor: `${borderColor}55` }}>
+                    <div className="text-2xl sm:text-3xl font-black tracking-tight" style={{ color: secondaryColor }}>
+                      {stat.value}
+                    </div>
+                    <div className="mt-1 text-xs leading-snug opacity-80">{stat.label}</div>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-4 text-xs leading-relaxed opacity-70">
+                Calibration covered about half the broadcast; 93% refers to open-play shots in the project status report.
+              </p>
+            </div>
+          </section>
 
           <div className="border p-6 mb-8" style={{ borderColor: borderColor }}>
             <h3 className="text-2xl font-black uppercase mb-6" style={{ color: secondaryColor }}>
