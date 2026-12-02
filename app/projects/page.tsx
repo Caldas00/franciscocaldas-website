@@ -53,10 +53,10 @@ export default function ProjectsPage() {
 
   const projects = [
     {
-      id: "yolo-liga",
-      name: "YOLO Liga",
+      id: "sponsorlens",
+      name: "SponsorLens",
       description:
-        "Computer vision system to automatically detect sponsor advertisements in Portuguese football broadcasts, giving companies a data-driven way to measure their broadcast ROI.",
+        "A local video-analysis pipeline that detects sponsor visibility and adds visual, temporal, audio, and optional pitch-geometry context.",
       link: "/projects/yolo-liga",
       color: isLightMode ? "#4A6FA5" : "#7399C6",
       tag: "Computer Vision",

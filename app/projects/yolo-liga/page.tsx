@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import Image from "next/image"
 import Stickman from "../../components/stickman"
 import CursorTrail from "../../components/cursor-trail"
 import HelpOverlay from "../../components/help-overlay"
@@ -87,131 +86,133 @@ export default function YoloLigaPage() {
               className="text-4xl sm:text-6xl font-black uppercase tracking-tight mb-3"
               style={{ color: secondaryColor }}
             >
-              YOLO Liga
+              SponsorLens
             </h1>
-            <h2 className="text-xl sm:text-2xl font-bold opacity-90">Sponsor Detection in Football Broadcasts</h2>
+            <h2 className="text-xl sm:text-2xl font-bold opacity-90">Sponsor Visibility Analysis in Football Broadcasts</h2>
           </div>
 
           {/* Video Demo */}
           <div className="mb-8 border-2 p-1" style={{ borderColor: secondaryColor }}>
             <video className="w-full h-auto block" autoPlay loop muted playsInline controls preload="auto">
-              <source src="/yolo_liga_demo.mp4" type="video/mp4" />
+              <source src="/sponsorlens-demo.mp4" type="video/mp4" />
               Your browser does not support the video tag.
             </video>
           </div>
 
-          {/* Overview */}
           <div className="space-y-6 mb-12">
             <p className="text-base sm:text-lg leading-relaxed">
-              Developed a computer vision system to automatically detect sponsor advertisements in Portuguese football broadcasts, giving companies a data-driven way to measure their broadcast ROI.
+              SponsorLens is a local Python pipeline for analysing sponsor visibility in football broadcasts. It combines logo detections with visual, temporal, audio, and optional pitch-geometry context to help assess when and how sponsors appear on screen.
             </p>
             <p className="text-base sm:text-lg leading-relaxed">
-              Benchmarked YOLOv8 (s, m) and YOLO11 (m, l) on a dataset of 3,000+ images. YOLO11l, trained on a cloud NVIDIA RTX 6000 Ada, achieved a mAP50-95 of 0.73 — sufficient for production deployment in real-time stream analysis.
+              Analysis can run logo detection directly with the current model or import detections from the earlier tool and enrich them. The match report below used the second route: its logo detections came from the legacy tool, while SponsorLens added people, scene, and OCR analysis. It is not evidence that the current logo model was run on that match.
             </p>
           </div>
 
-          {/* Dataset */}
           <div className="border p-6 mb-8" style={{ borderColor: borderColor }}>
             <h3 className="text-2xl font-black uppercase mb-6" style={{ color: secondaryColor }}>
-              Dataset
+              Video and Detection Pipeline
             </h3>
-            <div className="space-y-4 text-sm sm:text-base">
+            <div className="space-y-6 text-sm sm:text-base leading-relaxed opacity-90">
               <div>
-                <div className="font-bold mb-2">Source:</div>
-                <div className="pl-4">Portuguese Liga broadcasts</div>
+                <h4 className="font-bold mb-2">Video and audio</h4>
+                <p>
+                  ffprobe reads video metadata and ffmpeg samples frames at 2 fps in batches with prefetching, with an OpenCV fallback. Audio is converted to mono and summarised as RMS energy in 0.5-second windows. Segment data is stored in Parquet and JSON.
+                </p>
               </div>
               <div>
-                <div className="font-bold mb-2">Size:</div>
-                <div className="pl-4">3,000+ annotated images</div>
+                <h4 className="font-bold mb-2">Sponsor logo detection</h4>
+                <p>
+                  The configured custom detector is YOLO26-L with 17 brands, an image size of 1280, an initial confidence threshold of 0.25, IoU of 0.7, and batches of four. The pipeline also accepts detections exported by the first-generation tool.
+                </p>
+                <p className="mt-2">
+                  Training records describe a pretrained YOLO26-L model trained for 150 epochs at 1536 px with batch size 16. Project documents report precision 0.88, recall 0.87, and mAP50 0.92 on a test set; these are reported figures, not independently reproduced results. The training dataset was not available for inspection.
+                </p>
               </div>
               <div>
-                <div className="font-bold mb-2">Task:</div>
-                <div className="pl-4">Object detection of sponsor advertisements (billboards, LED boards, overlays)</div>
+                <h4 className="font-bold mb-2">Visual and text context</h4>
+                <ul className="list-disc pl-6 space-y-2">
+                  <li>YOLO26n-seg detects people and estimates how much they occlude an area; it segments people, not sponsor logos.</li>
+                  <li>OpenCLIP ViT-B/32 with LAION-2B weights classifies scenes using zero-shot prompts for match play, close-ups, crowds, aerial views, and broadcast graphics. It is optional and analysis continues if its model cannot be loaded.</li>
+                  <li>Shot type combines scene probabilities with people count and height, and the amount of green in the frame.</li>
+                  <li>RapidOCR/PP-OCR reads the match clock and score every five seconds and checks uncertain logo detections against brand keywords. Repeated readings confirm score changes; OCR filters logo detections rather than replacing the logo detector.</li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="font-bold mb-2">Exposure events and quality</h4>
+                <p>
+                  The event engine separates broadcast graphics from stadium appearances, groups detections by brand and frame, and joins appearances separated by up to one second. Appearances shorter than one second are marked brief rather than counted as exposure. Sharpness, people-based occlusion, scoreboard changes, and audio peaks add context.
+                </p>
+                <p className="mt-2">
+                  A configurable Visibility Quality Score combines size, position, sharpness, unobstructed area, and exclusivity. It is a project heuristic, not a measure validated by attention studies.
+                </p>
               </div>
             </div>
           </div>
 
-          {/* Models Benchmarked */}
           <div className="border p-6 mb-8" style={{ borderColor: borderColor }}>
             <h3 className="text-2xl font-black uppercase mb-6" style={{ color: secondaryColor }}>
-              Models Benchmarked
+              Optional Pitch Calibration and Tracking
             </h3>
-            <div className="space-y-4 text-sm sm:text-base">
-              <ul className="list-disc pl-8 space-y-2 opacity-90">
-                <li>YOLOv8s (small)</li>
-                <li>YOLOv8m (medium)</li>
-                <li>YOLO11m (medium)</li>
-                <li>YOLO11l (large)</li>
-              </ul>
+            <div className="space-y-4 text-sm sm:text-base leading-relaxed opacity-90">
+              <p>
+                Calibration is a separate, optional stage. It uses the PnLCalib HRNet-W48 keypoint network with the MV weights; line detection is disabled. From detected pitch points, SponsorLens estimates an image-to-pitch homography using normalized DLT, adaptive RANSAC, and Levenberg–Marquardt refinement, then estimates an approximate camera. For shots assigned to the same fixed camera, it can jointly estimate a shared camera centre and per-frame rotation and zoom.
+              </p>
+              <p>
+                Shi–Tomasi features and pyramidal KLT with forward–backward checks estimate camera motion at about 10 fps. Homographies use RANSAC; calibration runs about once per second and after cuts, and KLT can propagate it for up to four seconds. Detected pitch-side boards can be followed and short YOLO misses filled for up to two seconds when the board remains visible. This is not a generic tracker for every logo throughout the analysis.
+              </p>
+              <p>
+                When geometry is usable, the system projects a board onto the pitch, assigns a zone and row, and estimates its visible length, height, and area in square metres. Elevated boards use an assumed height of 0.9 m; geometrically incompatible detections may be excluded.
+              </p>
             </div>
           </div>
 
-          {/* Best Model */}
           <div className="border p-6 mb-8" style={{ borderColor: borderColor }}>
             <h3 className="text-2xl font-black uppercase mb-6" style={{ color: secondaryColor }}>
-              Best Model: YOLO11l
+              Results and Scope
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm sm:text-base">
-              <div>
-                <div className="font-bold">Architecture:</div>
-                <div className="opacity-90">YOLO11 Large</div>
-              </div>
-              <div>
-                <div className="font-bold">mAP50-95:</div>
-                <div className="opacity-90">0.73</div>
-              </div>
-              <div>
-                <div className="font-bold">Training Hardware:</div>
-                <div className="opacity-90">NVIDIA RTX 6000 Ada (Cloud)</div>
-              </div>
-              <div>
-                <div className="font-bold">Deployment:</div>
-                <div className="opacity-90">Real-time stream analysis ready</div>
-              </div>
+            <div className="space-y-4 text-sm sm:text-base leading-relaxed opacity-90">
+              <p>
+                The saved calibration artefact for this match records 6,263 analysed frames. Calibration was valid for 50.15% of sampled frames, with a 1.45 px median reprojection error on keyframes accepted at a working resolution of 960×540. The project status reports coverage of about half the broadcast and 93% of open-play shots; calibration is not expected to work when the pitch is out of view. These are results from one match, not a general performance guarantee.
+              </p>
+              <p>
+                The analysed artefact covers only the second half of one match. The model covers 17 brands, new creatives may require retraining, and 2 fps sampling can miss small or blurred logos. Scoreboard reading was validated for the Sport TV/Liga Portugal graphics. No manual reference count was made for this match, so its detection accuracy has not been independently measured.
+              </p>
             </div>
           </div>
 
-          {/* Training Results */}
           <div className="border p-6 mb-8" style={{ borderColor: borderColor }}>
             <h3 className="text-2xl font-black uppercase mb-6" style={{ color: secondaryColor }}>
-              Training Results
+              Project Lineage
             </h3>
-            <div className="border-2 p-1" style={{ borderColor: secondaryColor }}>
-              <Image
-                src="/results.png"
-                alt="YOLO11l training results showing loss curves and mAP metrics"
-                width={1200}
-                height={800}
-                className="w-full h-auto"
-              />
-            </div>
-          </div>
-
-          {/* Use Case */}
-          <div className="border p-6 mb-8" style={{ borderColor: borderColor }}>
-            <h3 className="text-2xl font-black uppercase mb-6" style={{ color: secondaryColor }}>
-              Use Case
-            </h3>
-            <p className="text-sm sm:text-base leading-relaxed opacity-90">
-              This system enables sponsors and broadcasters to automatically measure advertisement visibility during live football matches. By detecting when and how long sponsor logos appear on screen, companies can quantify their broadcast ROI with precise, frame-by-frame data instead of relying on manual estimates.
-            </p>
+            <ul className="list-disc pl-6 space-y-3 text-sm sm:text-base leading-relaxed opacity-90">
+              <li>The current project is the local Python analysis pipeline described above.</li>
+              <li>
+                <span className="font-bold">excel-creator</span> is the earlier tool that ran YOLO on video and calculated box attributes. Its exported detections can be imported; this is distinct from temporal tracking.
+              </li>
+              <li>
+                <span className="font-bold">PnLCalib</span> supplies the keypoint and line networks and weights integrated into calibration; those original networks are not claimed as SponsorLens-developed.
+              </li>
+              <li>
+                A separate older <span className="font-bold">sponsorlens</span> prototype used FastAPI, Celery/Redis, PostgreSQL, and Docker Compose with a basic YOLO worker. It was identified as disconnected from the current pipeline and has not been verified as its production architecture.
+              </li>
+            </ul>
           </div>
 
           {/* Sample Output */}
           <div className="border p-6" style={{ borderColor: borderColor }}>
             <h3 className="text-2xl font-black uppercase mb-6" style={{ color: secondaryColor }}>
-              Sample Output
+              Match Report
             </h3>
             <p className="text-sm sm:text-base leading-relaxed opacity-90 mb-6">
-              Full frame-by-frame sponsor detection report for the second half of Sporting CP vs. AFS (Liga Portugal Betclic, Matchday 14, 14/12/2025).
+              Frame-by-frame report for the second half of Sporting CP vs. AFS (Liga Portugal Betclic, Matchday 14, 14 December 2025). Logo detections were imported from the earlier tool; SponsorLens added people, scene, and OCR enrichment. The detections were also corrected for a known stride offset in the first tool.
             </p>
             <a
               href="/2526_LIGAPORTUGALBETCLIC_J14_SPORTINGCP-AFS_14122025_2P_analysis.xlsx"
-              download="YOLO-Liga_SportingCP-AFS_analysis.xlsx"
+              download="SponsorLens_SportingCP-AFS_analysis.xlsx"
               className="inline-flex items-center gap-3 border-2 px-6 py-3 text-sm uppercase font-bold hover:opacity-70 transition-opacity"
               style={{ borderColor: secondaryColor, color: secondaryColor }}
             >
-              <span>↓</span> Download Analysis (XLSX, 7.9 MB)
+              <span>↓</span> Download Analysis (XLSX, 7.6 MB)
             </a>
           </div>
         </div>
