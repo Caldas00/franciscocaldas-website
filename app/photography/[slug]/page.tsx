@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { Fragment } from "react"
 import { PhotoLink } from "../site-link"
 import { photoSources, trips } from "../trips"
+import { PhotoRows, TextBefore } from "./photo-rows"
 import s from "../photography.module.css"
 
 type Props = { params: Promise<{ slug: string }> }
@@ -36,28 +37,25 @@ export default async function TripPage({ params }: Props) {
 
       {trip.intro && <p className={s.text}>{trip.intro}</p>}
 
-      {trip.photos.map((photo, i) => (
-        <Fragment key={photo.name}>
-          {trip.text
-            .filter((t) => t.before === photo.name)
-            .map((t, j) => (
-              <div key={j} className={s.text}>
-                {t.heading && <h2>{t.heading}</h2>}
-                {t.body && <p>{t.body}</p>}
-              </div>
-            ))}
-          <img
-            {...photoSources(slug, photo)}
-            sizes="(min-width: 1500px) 1350px, 90vw"
-            width={photo.width}
-            height={photo.height}
-            alt={`${trip.title}, photo ${i + 1}`}
-            loading={i === 0 ? "eager" : "lazy"}
-            decoding="async"
-            className={s.photo}
-          />
-        </Fragment>
-      ))}
+      {trip.rows ? (
+        <PhotoRows trip={trip} rows={trip.rows} />
+      ) : (
+        trip.photos.map((photo, i) => (
+          <Fragment key={photo.name}>
+            <TextBefore trip={trip} photos={[photo]} />
+            <img
+              {...photoSources(slug, photo)}
+              sizes="(min-width: 1500px) 1350px, 90vw"
+              width={photo.width}
+              height={photo.height}
+              alt={`${trip.title}, photo ${i + 1}`}
+              loading={i === 0 ? "eager" : "lazy"}
+              decoding="async"
+              className={s.photo}
+            />
+          </Fragment>
+        ))
+      )}
 
       <nav className={s.pagination}>
         {prev && (

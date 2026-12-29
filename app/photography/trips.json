@@ -2,21 +2,33 @@
   {
     "slug": "japan-february-2026",
     "folder": "japan_best_jpg",
-    "title": "Japan February 2026",
+    "title": "Japan",
     "categories": ["Japan", "Travel"],
     "date": "February 2026",
     "intro": "",
-    "cover": "",
-    "text": []
+    "cover": "dscf7475",
+    "hide": ["dscf7345", "dscf7348"],
+    "text": [
+      { "before": "dscf7362", "heading": "Osaka" },
+      { "before": "dscf7454", "heading": "Nara" },
+      { "before": "dscf7532", "heading": "Koyasan" },
+      { "before": "dscf7613", "heading": "Kyoto" },
+      { "before": "dscf7617", "heading": "Fushimi Inari, Kyoto" },
+      { "before": "dscf7716", "heading": "Arashiyama, Kyoto" },
+      { "before": "dscf7766", "heading": "Higashiyama, Kyoto" },
+      { "before": "dscf7814", "heading": "Tokyo" },
+      { "before": "dscf7907", "heading": "Mount Fuji" }
+    ]
   },
   {
     "slug": "brasil-october-2026",
     "folder": "BRASIL 26",
-    "title": "Brasil October 2026",
+    "title": "Brasil 2026",
     "categories": ["Brasil", "Travel"],
     "date": "October 2026",
     "intro": "",
-    "cover": "",
+    "cover": "r1-03754-0009",
+    "coverZoom": 1.07,
     "hide": ["r1-03754-0004"],
     "text": []
   },
@@ -27,7 +39,7 @@
     "categories": ["Argentina", "Travel"],
     "date": "October 2026",
     "intro": "",
-    "cover": "",
+    "cover": "643932ae-8df9-4cc8-9e0c-5f393b25475b-71376-0000067bf8101c93",
     "text": []
   },
   {
@@ -37,17 +49,17 @@
     "categories": ["Colombia", "Travel"],
     "date": "January 2026",
     "intro": "",
-    "cover": "",
+    "cover": "img-6478",
     "text": []
   },
   {
     "slug": "brasil-reveillon",
     "folder": "BRASIL December PDA 25:26",
-    "title": "Brasil Réveillon",
+    "title": "Brasil Réveillon 2025-2026",
     "categories": ["Brasil", "Travel"],
     "date": "December 2025",
     "intro": "",
-    "cover": "",
+    "cover": "img-6263",
     "text": []
   }
 ]

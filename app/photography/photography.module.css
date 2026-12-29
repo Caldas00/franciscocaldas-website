@@ -24,6 +24,10 @@ html:has(.page) {
   background: #fff;
   scrollbar-color: #aaa #fff;
 }
+/* the site's black body would show on both sides of the page on wide screens */
+html:has(.page) body {
+  background: #fff;
+}
 html:has(.page)::-webkit-scrollbar-track {
   background: #fff;
   border: 0;
@@ -90,6 +94,7 @@ html:has(.page)::-webkit-scrollbar-thumb {
 
 .cardImage {
   aspect-ratio: 16 / 9;
+  overflow: hidden;
   background: #f1f1f1;
 }
 .cardImage img {
@@ -102,6 +107,7 @@ html:has(.page)::-webkit-scrollbar-thumb {
   margin: 8px 0;
   font-size: 22px;
   line-height: 1;
+  text-wrap: balance;
 }
 
 /* trip page */
@@ -117,6 +123,7 @@ html:has(.page)::-webkit-scrollbar-thumb {
   line-height: 1;
   letter-spacing: -0.02em;
   text-align: center;
+  text-wrap: balance;
 }
 
 .text {
@@ -135,6 +142,172 @@ html:has(.page)::-webkit-scrollbar-thumb {
   height: auto;
   margin: 34px 0;
   background: #f1f1f1;
+}
+
+/* trip page arranged in rows (layouts.json); photo-rows.tsx works out the widths */
+
+.rows .text {
+  margin: 150px 0 0;
+  text-align: center;
+}
+.rows .text:first-child {
+  margin-top: 0;
+}
+.page .rows h2 {
+  margin: 0;
+  scroll-margin-top: 48px;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.rows .text + .row {
+  margin-top: 48px;
+}
+
+.row {
+  display: flex;
+  max-width: var(--max-width);
+  margin: 72px auto;
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  width: var(--width);
+}
+.column a {
+  display: block;
+  cursor: zoom-in;
+}
+.column a:focus-visible {
+  outline: 1px solid #999;
+  outline-offset: 4px;
+}
+.column img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #f1f1f1;
+  /* shows where a photo ends when its sky is as white as the page */
+  outline: 1px solid rgb(0 0 0 / 0.08);
+  outline-offset: -1px;
+}
+/* globals.css animates everything, which makes photos lag behind when the window is resized */
+.row,
+.row * {
+  transition: none;
+}
+
+/* the small scroll bar at the side, inside the margin of the page so it never covers a photo */
+
+.sections {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  width: 5vw;
+  transform: translateY(-50%);
+}
+.section {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+}
+/* a dot per section, the line that joins them and the ball that shows where the page is */
+.section::before,
+.sections::before,
+.sections::after {
+  content: "";
+  border-radius: 50%;
+}
+.section::before {
+  width: 6px;
+  height: 6px;
+  background: #bbb;
+}
+.section:hover::before {
+  background: #333;
+}
+.sections::before {
+  position: absolute;
+  inset: calc(50% / var(--count)) calc(50% - 0.5px);
+  background: #ddd;
+}
+.sections::after {
+  position: absolute;
+  top: calc((var(--at) + 0.5) / var(--count) * 100%);
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  background: #333;
+  transform: translate(-50%, -50%);
+  transition: top 0.25s ease-out;
+  pointer-events: none;
+}
+.section span {
+  position: absolute;
+  right: calc(50% + 14px);
+  padding: 0 10px;
+  background: #fff;
+  font-size: 13px;
+  line-height: 24px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.section:hover span,
+.section:focus-visible span {
+  opacity: 1;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #111;
+  cursor: zoom-out;
+}
+html:has(.lightbox[open]) {
+  overflow: hidden;
+}
+.lightbox img {
+  width: 100%;
+  height: 100%;
+  padding: 24px 80px;
+  object-fit: contain;
+}
+.lightbox button {
+  position: absolute;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 100%;
+  color: #fff;
+  opacity: 0.6;
+}
+.lightbox button:hover,
+.lightbox button:focus-visible {
+  opacity: 1;
+}
+.lightbox .previous {
+  left: 0;
+}
+.lightbox .following {
+  right: 0;
+}
+.lightbox .close {
+  right: 0;
+  z-index: 1;
+  height: 80px;
 }
 
 .pagination {
@@ -172,6 +345,26 @@ html:has(.page)::-webkit-scrollbar-thumb {
   }
 }
 @media (max-width: 640px) {
+  .sections {
+    display: none;
+  }
+  .rows .text {
+    margin-top: 90px;
+  }
+  .rows .text + .row {
+    margin-top: 28px;
+  }
+  .row {
+    flex-direction: column;
+    max-width: none;
+    margin: 34px 0;
+  }
+  .column {
+    width: 100%;
+  }
+  .lightbox img {
+    padding: 0;
+  }
   .listHeading {
     margin: 50px 0 80px;
   }

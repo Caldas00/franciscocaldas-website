@@ -15,6 +15,7 @@ export default function PhotographyPage() {
                   <img
                     {...photoSources(trip.slug, trip.cover)}
                     sizes="(max-width: 640px) 90vw, (max-width: 1024px) 40vw, 20vw"
+                    style={{ scale: trip.coverZoom }}
                     alt=""
                   />
                 )}
