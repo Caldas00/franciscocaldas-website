@@ -18,11 +18,11 @@ export type Trip = {
 }
 
 // trips.json holds the text (edited by hand, in display order);
-// photos.json is written by scripts/photos.mjs.
+// photos.json is written by scripts/photos.mjs. Photos named in a trip's "hide" stay off the site.
 const photosBySlug = photosJson as Record<string, Photo[]>
 
-export const trips: Trip[] = tripsJson.map(({ folder, cover, ...trip }) => {
-  const photos = photosBySlug[trip.slug] ?? []
+export const trips: Trip[] = tripsJson.map(({ folder, cover, hide, ...trip }) => {
+  const photos = (photosBySlug[trip.slug] ?? []).filter((p) => !hide?.includes(p.name))
   return {
     ...trip,
     photos,
