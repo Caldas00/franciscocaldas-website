@@ -18,6 +18,7 @@ export type Trip = {
   intro: string
   cover?: Photo
   coverZoom?: number // hides the border of film scans
+  film?: boolean // shows the scans of one roll as a strip of film
   text: TextBlock[]
   photos: Photo[]
   rows?: Row[]

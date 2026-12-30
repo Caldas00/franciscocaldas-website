@@ -262,6 +262,104 @@ html:has(.page)::-webkit-scrollbar-thumb {
   opacity: 1;
 }
 
+/* trip shown as a roll of film (film.tsx): a strip of small frames, the one in the middle at full size */
+
+.page:has(.film) {
+  --margin: calc(5vw + max(0px, 50vw - 750px)); /* the same as on the other pages, but the strip can cross it */
+  max-width: none;
+  padding-inline: var(--margin);
+  background: #fdfdfb; /* the white around the scans, so that only the film shows */
+}
+.film {
+  --small: 12vh;
+  --full: min(82vh, 48vw);
+  margin: 0 calc(-1 * var(--margin));
+  padding-bottom: 40vh;
+}
+.line {
+  position: sticky;
+  top: 50vh;
+  height: 0;
+  overflow-x: clip;
+}
+.strip {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  margin-left: var(--margin);
+  transform: translateY(-50%);
+}
+.frame {
+  --size: calc(var(--small) + (var(--full) - var(--small)) * var(--grow, 0));
+  position: relative;
+  flex: none;
+  width: calc(var(--size) * var(--ratio));
+  height: var(--size);
+}
+.frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.frame span {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  color: #aaa;
+  font-size: 10px;
+  line-height: 20px;
+  text-align: center;
+}
+.strip,
+.strip * {
+  transition: none;
+}
+/* the page always comes to rest with a photo in the middle, on the title or at the end */
+html:has(.film) {
+  scroll-snap-type: y mandatory;
+  overscroll-behavior-x: none; /* a sideways swipe moves the film, not the browser's history */
+}
+/* globals.css hides its overflow, and then nothing in it can stick to the window */
+html:has(.film) body {
+  overflow: visible;
+}
+.stop {
+  height: 60vh;
+  scroll-snap-align: start;
+}
+.page:has(.film) .header {
+  scroll-snap-align: start;
+  scroll-margin-top: 100px;
+}
+.page:has(.film) .footer {
+  scroll-snap-align: end;
+  scroll-margin-bottom: 100px;
+}
+/* on a phone the strip goes from top to bottom */
+@media (orientation: portrait) {
+  .film {
+    --small: 22vw;
+    --full: min(90vw, 70vh);
+    padding-bottom: 25vh;
+  }
+  .strip {
+    flex-direction: column;
+    margin-left: 50%;
+    transform: translateX(-50%);
+  }
+  .frame {
+    width: calc(var(--size) * min(1, var(--ratio)));
+    height: calc(var(--size) * min(1, 1 / var(--ratio)));
+  }
+  .frame span {
+    top: calc(50% - 10px);
+    left: 100%;
+    width: 20px;
+    opacity: calc(1 - var(--grow, 0)); /* the photo in the middle takes the whole window */
+  }
+}
+
 .lightbox {
   position: fixed;
   inset: 0;

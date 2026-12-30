@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { Fragment } from "react"
 import { PhotoLink } from "../site-link"
 import { photoSources, trips } from "../trips"
+import { Film } from "./film"
 import { PhotoRows, TextBefore } from "./photo-rows"
 import s from "../photography.module.css"
 
@@ -37,7 +38,17 @@ export default async function TripPage({ params }: Props) {
 
       {trip.intro && <p className={s.text}>{trip.intro}</p>}
 
-      {trip.rows ? (
+      {trip.film ? (
+        <Film
+          frames={trip.photos.map((photo, i) => ({
+            ...photoSources(slug, photo),
+            number: Number(photo.name.match(/\d+$/)),
+            width: photo.width,
+            height: photo.height,
+            alt: `${trip.title}, photo ${i + 1}`,
+          }))}
+        />
+      ) : trip.rows ? (
         <PhotoRows trip={trip} rows={trip.rows} />
       ) : (
         trip.photos.map((photo, i) => (
