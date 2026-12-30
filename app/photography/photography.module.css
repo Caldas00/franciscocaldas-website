@@ -269,6 +269,7 @@ html:has(.page)::-webkit-scrollbar-thumb {
   max-width: none;
   padding-inline: var(--margin);
   background: #fdfdfb; /* the white around the scans, so that only the film shows */
+  touch-action: pan-y pinch-zoom; /* a finger going sideways moves the film, and does not scroll as well */
 }
 .film {
   --small: 12vh;
